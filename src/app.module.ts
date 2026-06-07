@@ -9,6 +9,7 @@ import { JournalEntriesModule } from './modules/journal-entries/journal-entries.
 import { EntitiesModule } from './modules/entities/entities.module';
 import { BalancesModule } from './modules/balances/balances.module';
 import { CostCentersModule } from './modules/cost-centers/cost-centers.module';
+import { TaxesModule } from './modules/taxes/taxes.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { CostCentersModule } from './modules/cost-centers/cost-centers.module';
     EntitiesModule,
     BalancesModule,
     CostCentersModule,
+    TaxesModule,
   ],
   providers: [
     // { provide: APP_GUARD, useClass: AuthGuard },
