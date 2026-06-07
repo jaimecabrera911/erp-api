@@ -6,6 +6,9 @@ import { DatabaseModule } from './common/database/database.module';
 // import { RolesGuard } from './modules/auth/guards/roles.guard';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { JournalEntriesModule } from './modules/journal-entries/journal-entries.module';
+import { EntitiesModule } from './modules/entities/entities.module';
+import { BalancesModule } from './modules/balances/balances.module';
+import { CostCentersModule } from './modules/cost-centers/cost-centers.module';
 
 @Module({
   imports: [
@@ -13,6 +16,9 @@ import { JournalEntriesModule } from './modules/journal-entries/journal-entries.
     DatabaseModule,
     AccountsModule,
     JournalEntriesModule,
+    EntitiesModule,
+    BalancesModule,
+    CostCentersModule,
   ],
   providers: [
     // { provide: APP_GUARD, useClass: AuthGuard },

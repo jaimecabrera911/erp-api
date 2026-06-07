@@ -25,6 +25,12 @@ export class JournalEntryLine {
   @Column({ name: 'account_id' })
   accountId: string;
 
+  @Column({ name: 'entity_id', type: 'varchar', nullable: false })
+  entityId: string;
+
+  @Column({ name: 'cost_center_id', type: 'varchar', nullable: true })
+  costCenterId: string | null;
+
   @Column({ type: 'numeric', precision: 18, scale: 4, default: 0 })
   debit: number;
 

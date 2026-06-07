@@ -18,6 +18,15 @@ export class JournalEntryLineDto {
   @IsUUID()
   accountId: string;
 
+  @ApiProperty({ description: 'Entity UUID (customer, supplier, etc.)' })
+  @IsUUID()
+  entityId: string;
+
+  @ApiPropertyOptional({ description: 'Cost center UUID' })
+  @IsUUID()
+  @IsOptional()
+  costCenterId?: string;
+
   @ApiProperty({ description: 'Debit amount', default: 0 })
   @IsNumber()
   @Min(0)
