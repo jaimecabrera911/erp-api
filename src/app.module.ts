@@ -10,6 +10,7 @@ import { EntitiesModule } from './modules/entities/entities.module';
 import { BalancesModule } from './modules/balances/balances.module';
 import { CostCentersModule } from './modules/cost-centers/cost-centers.module';
 import { TaxesModule } from './modules/taxes/taxes.module';
+import { ReportsModule } from './modules/reports/reports.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { TaxesModule } from './modules/taxes/taxes.module';
     BalancesModule,
     CostCentersModule,
     TaxesModule,
+    ReportsModule,
   ],
   providers: [
     // { provide: APP_GUARD, useClass: AuthGuard },
