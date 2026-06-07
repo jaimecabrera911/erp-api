@@ -62,6 +62,12 @@ export class AccountsService {
     return account;
   }
 
+  async findByCode(code: string, companyId: string): Promise<Account> {
+    const account = await this.repo.findOneBy({ code, companyId });
+    if (!account) throw new NotFoundException(`Account with code "${code}" not found`);
+    return account;
+  }
+
   async create(dto: CreateAccountDto, companyId: string): Promise<Account> {
     const existing = await this.repo.findOneBy({ companyId, code: dto.code });
     if (existing) {
