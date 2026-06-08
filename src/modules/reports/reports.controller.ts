@@ -1,5 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiQuery,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { ReportsService } from './reports.service';
 import {
   CurrentUser,
@@ -16,7 +21,11 @@ export class ReportsController {
   @ApiOperation({ summary: 'Trial balance (Balanza de comprobación)' })
   @ApiQuery({ name: 'year', required: true, description: 'Year' })
   @ApiQuery({ name: 'month', required: true, description: 'Month (1-12)' })
-  @ApiQuery({ name: 'level', required: false, description: 'Max account level (default 4)' })
+  @ApiQuery({
+    name: 'level',
+    required: false,
+    description: 'Max account level (default 4)',
+  })
   getTrialBalance(
     @CurrentUser() user: AuthenticatedUser | undefined,
     @Query('year') year: string,
@@ -42,7 +51,11 @@ export class ReportsController {
     @Query('month') month: string,
   ) {
     const cid = user?.companyId ?? this.service.getFirstCompanyId();
-    return this.service.getBalanceSheet(cid, parseInt(year, 10), parseInt(month, 10));
+    return this.service.getBalanceSheet(
+      cid,
+      parseInt(year, 10),
+      parseInt(month, 10),
+    );
   }
 
   @Get('income-statement')
@@ -55,13 +68,21 @@ export class ReportsController {
     @Query('month') month: string,
   ) {
     const cid = user?.companyId ?? this.service.getFirstCompanyId();
-    return this.service.getIncomeStatement(cid, parseInt(year, 10), parseInt(month, 10));
+    return this.service.getIncomeStatement(
+      cid,
+      parseInt(year, 10),
+      parseInt(month, 10),
+    );
   }
 
   @Get('general-ledger')
   @ApiOperation({ summary: 'General ledger (Libro Mayor)' })
   @ApiQuery({ name: 'account_id', required: true, description: 'Account UUID' })
-  @ApiQuery({ name: 'from', required: true, description: 'Start date YYYY-MM-DD' })
+  @ApiQuery({
+    name: 'from',
+    required: true,
+    description: 'Start date YYYY-MM-DD',
+  })
   @ApiQuery({ name: 'to', required: true, description: 'End date YYYY-MM-DD' })
   getGeneralLedger(
     @CurrentUser() user: AuthenticatedUser | undefined,

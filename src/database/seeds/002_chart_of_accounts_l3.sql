@@ -754,15 +754,23 @@ BEGIN
 
   pid := (SELECT id FROM accounts WHERE company_id = c_id AND code = '32');
   INSERT INTO accounts (id, company_id, code, name, level, parent_account_id, nature, accepts_entry, active)
-  VALUES (gen_random_uuid(), c_id, '3210', 'DONACIONES', 3, pid, 'debit', true, true);
+  VALUES (gen_random_uuid(), c_id, '3205', 'PRIMA EN COLOCACION DE ACCIONES, CUOTAS O PARTES DE INTERES SOCIAL', 3, pid, 'credit', true, true);
 
   pid := (SELECT id FROM accounts WHERE company_id = c_id AND code = '32');
   INSERT INTO accounts (id, company_id, code, name, level, parent_account_id, nature, accepts_entry, active)
-  VALUES (gen_random_uuid(), c_id, '3215', 'CREDITO MERCANTIL', 3, pid, 'debit', true, true);
+  VALUES (gen_random_uuid(), c_id, '3210', 'DONACIONES', 3, pid, 'credit', true, true);
 
   pid := (SELECT id FROM accounts WHERE company_id = c_id AND code = '32');
   INSERT INTO accounts (id, company_id, code, name, level, parent_account_id, nature, accepts_entry, active)
-  VALUES (gen_random_uuid(), c_id, '3225', 'SUPERAVIT METODO DE PARTICIPACION', 3, pid, 'debit', true, true);
+  VALUES (gen_random_uuid(), c_id, '3215', 'CREDITO MERCANTIL', 3, pid, 'credit', true, true);
+
+  pid := (SELECT id FROM accounts WHERE company_id = c_id AND code = '32');
+  INSERT INTO accounts (id, company_id, code, name, level, parent_account_id, nature, accepts_entry, active)
+  VALUES (gen_random_uuid(), c_id, '3220', 'SUPERAVIT POR METODO DE PARTICIPACION', 3, pid, 'credit', true, true);
+
+  pid := (SELECT id FROM accounts WHERE company_id = c_id AND code = '32');
+  INSERT INTO accounts (id, company_id, code, name, level, parent_account_id, nature, accepts_entry, active)
+  VALUES (gen_random_uuid(), c_id, '3225', 'SUPERAVIT POR VALORIZACION DE INVERSIONES', 3, pid, 'credit', true, true);
 
   pid := (SELECT id FROM accounts WHERE company_id = c_id AND code = '28');
   INSERT INTO accounts (id, company_id, code, name, level, parent_account_id, nature, accepts_entry, active)

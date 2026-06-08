@@ -1,11 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsString,
-  IsIn,
-  IsBoolean,
-  IsOptional,
-  Length,
-} from 'class-validator';
+import { IsString, IsIn, IsBoolean, IsOptional, Length } from 'class-validator';
 
 export class CreateEntityDto {
   @ApiProperty({ enum: ['customer', 'supplier', 'employee', 'bank', 'other'] })
@@ -59,7 +53,9 @@ export class CreateEntityDto {
   @IsOptional()
   city?: string;
 
-  @ApiPropertyOptional({ description: 'Tax regime (Común, Simplificado, etc.)' })
+  @ApiPropertyOptional({
+    description: 'Tax regime (Común, Simplificado, etc.)',
+  })
   @IsString()
   @IsOptional()
   taxRegime?: string;

@@ -33,7 +33,11 @@ export class TaxesController {
 
   @Get()
   @ApiOperation({ summary: 'List taxes' })
-  @ApiQuery({ name: 'active', required: false, description: 'Filter by active status' })
+  @ApiQuery({
+    name: 'active',
+    required: false,
+    description: 'Filter by active status',
+  })
   findAll(
     @CurrentUser() user: AuthenticatedUser | undefined,
     @Query('active') active?: string,
@@ -88,7 +92,9 @@ export class TaxesController {
   }
 
   @Post('compute-lines')
-  @ApiOperation({ summary: 'Compute expanded journal lines with tax auto-generation' })
+  @ApiOperation({
+    summary: 'Compute expanded journal lines with tax auto-generation',
+  })
   computeLines(
     @Body() dto: ComputeTaxLinesDto,
     @CurrentUser() user: AuthenticatedUser | undefined,

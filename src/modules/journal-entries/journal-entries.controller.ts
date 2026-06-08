@@ -12,6 +12,7 @@ import {
   ApiOperation,
   ApiQuery,
   ApiParam,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { JournalEntriesService } from './journal-entries.service';
 import {
@@ -20,8 +21,10 @@ import {
 } from './dto/journal-entry.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @ApiTags('Journal Entries')
+@ApiBearerAuth()
 @Controller('journal-entries')
 export class JournalEntriesController {
   constructor(private service: JournalEntriesService) {}
@@ -29,7 +32,11 @@ export class JournalEntriesController {
   @Get()
   @ApiOperation({ summary: 'List journal entries' })
   @ApiQuery({ name: 'status', required: false })
-  @ApiQuery({ name: 'from', required: false, description: 'Start date YYYY-MM-DD' })
+  @ApiQuery({
+    name: 'from',
+    required: false,
+    description: 'Start date YYYY-MM-DD',
+  })
   @ApiQuery({ name: 'to', required: false, description: 'End date YYYY-MM-DD' })
   findAll(
     @CurrentUser() user: AuthenticatedUser | undefined,
@@ -53,6 +60,7 @@ export class JournalEntriesController {
   }
 
   @Post()
+  @Roles('accountant', 'admin')
   @ApiOperation({ summary: 'Create a draft journal entry' })
   create(
     @Body() dto: CreateJournalEntryDto,
@@ -63,6 +71,7 @@ export class JournalEntriesController {
   }
 
   @Patch(':id')
+  @Roles('accountant', 'admin')
   @ApiOperation({ summary: 'Update a draft journal entry' })
   @ApiParam({ name: 'id' })
   update(
@@ -75,6 +84,7 @@ export class JournalEntriesController {
   }
 
   @Post(':id/post')
+  @Roles('accountant', 'admin')
   @ApiOperation({ summary: 'Post (approve) a draft journal entry' })
   @ApiParam({ name: 'id' })
   post(
@@ -86,6 +96,7 @@ export class JournalEntriesController {
   }
 
   @Post(':id/void')
+  @Roles('accountant', 'admin')
   @ApiOperation({ summary: 'Void a posted journal entry' })
   @ApiParam({ name: 'id' })
   @ApiQuery({ name: 'reason', required: false })

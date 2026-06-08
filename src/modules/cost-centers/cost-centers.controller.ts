@@ -32,7 +32,11 @@ export class CostCentersController {
 
   @Get()
   @ApiOperation({ summary: 'List cost centers' })
-  @ApiQuery({ name: 'active', required: false, description: 'Filter by active status' })
+  @ApiQuery({
+    name: 'active',
+    required: false,
+    description: 'Filter by active status',
+  })
   findAll(
     @CurrentUser() user: AuthenticatedUser | undefined,
     @Query('active') active?: string,

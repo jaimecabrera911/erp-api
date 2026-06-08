@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Balance } from './balance.entity';
@@ -9,10 +10,11 @@ export class BalancesService {
     @InjectRepository(Balance)
     private repo: Repository<Balance>,
     private dataSource: DataSource,
+    private configService: ConfigService,
   ) {}
 
   getFirstCompanyId(): string {
-    return 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
+    return this.configService.getOrThrow<string>('DEFAULT_COMPANY_ID');
   }
 
   async findAll(
@@ -103,7 +105,11 @@ export class BalancesService {
     accountId: string,
     year: number,
     month: number,
-  ): Promise<{ debitBalance: number; creditBalance: number; netBalance: number }> {
+  ): Promise<{
+    debitBalance: number;
+    creditBalance: number;
+    netBalance: number;
+  }> {
     const balance = await this.repo.findOneBy({
       companyId,
       accountId,

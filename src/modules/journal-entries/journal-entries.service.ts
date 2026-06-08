@@ -4,11 +4,15 @@ import {
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { JournalEntry } from './journal-entry.entity';
 import { JournalEntryLine } from './journal-entry-line.entity';
-import { CreateJournalEntryDto, UpdateJournalEntryDto } from './dto/journal-entry.dto';
+import {
+  CreateJournalEntryDto,
+  UpdateJournalEntryDto,
+} from './dto/journal-entry.dto';
 
 @Injectable()
 export class JournalEntriesService {
@@ -18,6 +22,7 @@ export class JournalEntriesService {
     @InjectRepository(JournalEntryLine)
     private linesRepo: Repository<JournalEntryLine>,
     private dataSource: DataSource,
+    private configService: ConfigService,
   ) {}
 
   async findAll(
@@ -27,6 +32,7 @@ export class JournalEntriesService {
     const qb = this.repo
       .createQueryBuilder('je')
       .leftJoinAndSelect('je.lines', 'lines')
+      .leftJoinAndSelect('lines.account', 'account')
       .where('je.companyId = :companyId', { companyId })
       .orderBy('je.entryDate', 'DESC')
       .addOrderBy('je.number', 'DESC');
@@ -47,7 +53,7 @@ export class JournalEntriesService {
   async findOne(id: string, companyId: string): Promise<JournalEntry> {
     const entry = await this.repo.findOne({
       where: { id, companyId },
-      relations: { lines: true },
+      relations: { lines: { account: true } },
     });
     if (!entry) throw new NotFoundException('Journal entry not found');
     return entry;
@@ -59,6 +65,10 @@ export class JournalEntriesService {
     userId?: string,
   ): Promise<JournalEntry> {
     this.validateDoubleEntry(dto.lines);
+    await this.validateAccountsAcceptEntries(
+      dto.lines.map((l) => l.accountId),
+      companyId,
+    );
 
     return this.dataSource.transaction(async (em) => {
       const number = await this.nextNumber(
@@ -85,7 +95,7 @@ export class JournalEntriesService {
           companyId,
           journalEntryId: saved.id,
           accountId: l.accountId,
-          entityId: l.entityId ?? null,
+          entityId: l.entityId,
           costCenterId: l.costCenterId ?? null,
           debit: l.debit,
           credit: l.credit,
@@ -96,7 +106,7 @@ export class JournalEntriesService {
 
       return em.findOne(JournalEntry, {
         where: { id: saved.id },
-        relations: { lines: true },
+        relations: { lines: { account: true } },
       }) as Promise<JournalEntry>;
     });
   }
@@ -113,6 +123,10 @@ export class JournalEntriesService {
 
     if (dto.lines) {
       this.validateDoubleEntry(dto.lines);
+      await this.validateAccountsAcceptEntries(
+        dto.lines.map((l) => l.accountId),
+        companyId,
+      );
     }
 
     return this.dataSource.transaction(async (em) => {
@@ -123,7 +137,7 @@ export class JournalEntriesService {
             companyId,
             journalEntryId: id,
             accountId: l.accountId,
-            entityId: l.entityId ?? null,
+            entityId: l.entityId,
             costCenterId: l.costCenterId ?? null,
             debit: l.debit,
             credit: l.credit,
@@ -142,7 +156,7 @@ export class JournalEntriesService {
 
       return em.findOne(JournalEntry, {
         where: { id },
-        relations: { lines: true },
+        relations: { lines: { account: true } },
       }) as Promise<JournalEntry>;
     });
   }
@@ -157,6 +171,11 @@ export class JournalEntriesService {
     if (entry.lines.length < 2) {
       throw new BadRequestException('Entry must have at least 2 lines');
     }
+
+    await this.validateAccountsAcceptEntries(
+      entry.lines.map((l) => l.accountId),
+      companyId,
+    );
 
     const totalDebit = entry.lines.reduce((s, l) => s + Number(l.debit), 0);
     const totalCredit = entry.lines.reduce((s, l) => s + Number(l.credit), 0);
@@ -235,8 +254,24 @@ export class JournalEntriesService {
     }
   }
 
+  private async validateAccountsAcceptEntries(
+    accountIds: string[],
+    companyId: string,
+  ): Promise<void> {
+    const uniqueIds = [...new Set(accountIds)];
+    const invalid = await this.dataSource.query(
+      `SELECT code, name FROM accounts WHERE id = ANY($1) AND company_id = $2 AND accepts_entry = false`,
+      [uniqueIds, companyId],
+    );
+    if (invalid.length > 0) {
+      throw new BadRequestException(
+        `Accounts that do not accept entries: ${invalid.map((a: any) => `${a.code} - ${a.name}`).join(', ')}`,
+      );
+    }
+  }
+
   getFirstCompanyId(): string {
-    return 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
+    return this.configService.getOrThrow<string>('DEFAULT_COMPANY_ID');
   }
 
   private async nextNumber(

@@ -1,238 +1,1707 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "ERP API — Accounting Module",
-    "description": "Modular ERP backend starting with the Core Financial (Accounting) module",
-    "version": "0.1.0"
-  },
-  "servers": [
-    {
-      "url": "/api/v1",
-      "description": "API v1"
-    }
-  ],
+  "openapi": "3.0.0",
   "paths": {
-    "/accounts": {
+    "/api/v1/accounts": {
       "get": {
-        "tags": ["Accounts"],
-        "summary": "List accounts",
         "description": "Returns the account tree or filtered by parent",
-        "security": [{ "bearerAuth": [] }],
+        "operationId": "AccountsController_findAll",
         "parameters": [
           {
             "name": "parent_id",
-            "in": "query",
             "required": false,
+            "in": "query",
             "description": "Filter by parent account UUID",
-            "schema": { "type": "string", "format": "uuid" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Account tree or list",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/AccountTreeNode" }
-                }
-              }
-            }
-          },
-          "401": { "description": "Unauthorized" }
-        }
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List accounts",
+        "tags": [
+          "Accounts"
+        ]
       },
       "post": {
-        "tags": ["Accounts"],
-        "summary": "Create a new account",
-        "security": [{ "bearerAuth": [] }],
+        "operationId": "AccountsController_create",
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CreateAccountDto" }
+              "schema": {
+                "$ref": "#/components/schemas/CreateAccountDto"
+              }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Account created",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Account" }
-              }
-            }
-          },
-          "400": { "description": "Validation error" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden — requires accountant or admin role" },
-          "409": { "description": "Code already exists in this company" }
-        }
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new account",
+        "tags": [
+          "Accounts"
+        ]
       }
     },
-    "/accounts/{id}": {
+    "/api/v1/accounts/{id}": {
       "get": {
-        "tags": ["Accounts"],
-        "summary": "Get account by ID",
-        "security": [{ "bearerAuth": [] }],
+        "operationId": "AccountsController_findOne",
         "parameters": [
           {
             "name": "id",
-            "in": "path",
             "required": true,
+            "in": "path",
             "description": "Account UUID",
-            "schema": { "type": "string", "format": "uuid" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Account found",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Account" }
-              }
-            }
-          },
-          "401": { "description": "Unauthorized" },
-          "404": { "description": "Account not found" }
-        }
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get account by ID",
+        "tags": [
+          "Accounts"
+        ]
       },
       "patch": {
-        "tags": ["Accounts"],
-        "summary": "Update an existing account",
-        "security": [{ "bearerAuth": [] }],
+        "operationId": "AccountsController_update",
         "parameters": [
           {
             "name": "id",
-            "in": "path",
             "required": true,
+            "in": "path",
             "description": "Account UUID",
-            "schema": { "type": "string", "format": "uuid" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/UpdateAccountDto" }
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAccountDto"
+              }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Account updated",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Account" }
-              }
-            }
-          },
-          "400": { "description": "Validation error" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "Forbidden — requires accountant or admin role" },
-          "404": { "description": "Account not found" },
-          "409": { "description": "Code already exists in this company" }
-        }
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an existing account",
+        "tags": [
+          "Accounts"
+        ]
       }
     },
-    "/accounts/{id}/balance": {
+    "/api/v1/accounts/{id}/balance": {
       "get": {
-        "tags": ["Accounts"],
-        "summary": "Get account balance",
-        "description": "Returns the current balance considering account nature (debit positive for debit-nature accounts, negative for credit-nature accounts)",
-        "security": [{ "bearerAuth": [] }],
+        "operationId": "AccountsController_getBalance",
         "parameters": [
           {
             "name": "id",
-            "in": "path",
             "required": true,
+            "in": "path",
             "description": "Account UUID",
-            "schema": { "type": "string", "format": "uuid" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Balance value",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "number",
-                  "description": "Net balance (debit nature positive, credit nature negative)"
-                }
-              }
-            }
-          },
-          "401": { "description": "Unauthorized" },
-          "404": { "description": "Account not found" }
-        }
-      }
-    }
-  },
-  "components": {
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get account balance",
+        "tags": [
+          "Accounts"
+        ]
       }
     },
-    "schemas": {
-      "Account": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "format": "uuid", "description": "UUID" },
-          "companyId": { "type": "string", "format": "uuid" },
-          "code": { "type": "string", "description": "Account code (e.g. 1105)", "maxLength": 20 },
-          "name": { "type": "string", "description": "Account name", "maxLength": 200 },
-          "level": { "type": "integer", "description": "Hierarchy level (1-8)", "minimum": 1, "maximum": 8 },
-          "parentAccountId": { "type": "string", "format": "uuid", "nullable": true },
-          "nature": { "type": "string", "enum": ["debit", "credit"] },
-          "acceptsEntry": { "type": "boolean", "default": false },
-          "active": { "type": "boolean", "default": true },
-          "createdAt": { "type": "string", "format": "date-time" },
-          "updatedAt": { "type": "string", "format": "date-time" }
-        },
-        "required": ["id", "companyId", "code", "name", "level", "nature", "acceptsEntry", "active"]
-      },
-      "AccountTreeNode": {
-        "allOf": [
-          { "$ref": "#/components/schemas/Account" },
+    "/api/v1/journal-entries": {
+      "get": {
+        "operationId": "JournalEntriesController_findAll",
+        "parameters": [
           {
-            "type": "object",
-            "properties": {
-              "children": {
-                "type": "array",
-                "items": { "$ref": "#/components/schemas/AccountTreeNode" },
-                "description": "Child accounts in the hierarchy"
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List journal entries",
+        "tags": [
+          "Journal Entries"
+        ]
+      },
+      "post": {
+        "operationId": "JournalEntriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJournalEntryDto"
               }
             }
           }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a draft journal entry",
+        "tags": [
+          "Journal Entries"
+        ]
+      }
+    },
+    "/api/v1/journal-entries/{id}": {
+      "get": {
+        "operationId": "JournalEntriesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get journal entry with lines",
+        "tags": [
+          "Journal Entries"
         ]
       },
+      "patch": {
+        "operationId": "JournalEntriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJournalEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a draft journal entry",
+        "tags": [
+          "Journal Entries"
+        ]
+      }
+    },
+    "/api/v1/journal-entries/{id}/post": {
+      "post": {
+        "operationId": "JournalEntriesController_post",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Post (approve) a draft journal entry",
+        "tags": [
+          "Journal Entries"
+        ]
+      }
+    },
+    "/api/v1/journal-entries/{id}/void": {
+      "post": {
+        "operationId": "JournalEntriesController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reason",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void a posted journal entry",
+        "tags": [
+          "Journal Entries"
+        ]
+      }
+    },
+    "/api/v1/entities": {
+      "get": {
+        "operationId": "EntitiesController_findAll",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Filter by entity type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by name, document, or email",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List entities",
+        "tags": [
+          "Entities"
+        ]
+      },
+      "post": {
+        "operationId": "EntitiesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEntityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new entity",
+        "tags": [
+          "Entities"
+        ]
+      }
+    },
+    "/api/v1/entities/{id}": {
+      "get": {
+        "operationId": "EntitiesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get entity by ID",
+        "tags": [
+          "Entities"
+        ]
+      },
+      "patch": {
+        "operationId": "EntitiesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEntityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an entity",
+        "tags": [
+          "Entities"
+        ]
+      },
+      "delete": {
+        "operationId": "EntitiesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an entity",
+        "tags": [
+          "Entities"
+        ]
+      }
+    },
+    "/api/v1/entities/document/{type}/{number}": {
+      "get": {
+        "operationId": "EntitiesController_findByDocument",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Find entity by document type and number",
+        "tags": [
+          "Entities"
+        ]
+      }
+    },
+    "/api/v1/balances": {
+      "get": {
+        "description": "Filtered by year, month, or account",
+        "operationId": "BalancesController_findAll",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "description": "Filter by year",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "Filter by month (1-12)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by account UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List balances",
+        "tags": [
+          "Balances"
+        ]
+      }
+    },
+    "/api/v1/balances/{id}": {
+      "get": {
+        "operationId": "BalancesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get balance record by ID",
+        "tags": [
+          "Balances"
+        ]
+      }
+    },
+    "/api/v1/balances/recalculate": {
+      "post": {
+        "operationId": "BalancesController_recalculate",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "description": "Year (default: current)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "Month 1-12 (default: current)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recalculate balances from posted journal entries",
+        "tags": [
+          "Balances"
+        ]
+      }
+    },
+    "/api/v1/cost-centers": {
+      "get": {
+        "operationId": "CostCentersController_findAll",
+        "parameters": [
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "Filter by active status",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List cost centers",
+        "tags": [
+          "Cost Centers"
+        ]
+      },
+      "post": {
+        "operationId": "CostCentersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCostCenterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new cost center",
+        "tags": [
+          "Cost Centers"
+        ]
+      }
+    },
+    "/api/v1/cost-centers/{id}": {
+      "get": {
+        "operationId": "CostCentersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Cost center UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get cost center by ID",
+        "tags": [
+          "Cost Centers"
+        ]
+      },
+      "patch": {
+        "operationId": "CostCentersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Cost center UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCostCenterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a cost center",
+        "tags": [
+          "Cost Centers"
+        ]
+      },
+      "delete": {
+        "operationId": "CostCentersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Cost center UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a cost center",
+        "tags": [
+          "Cost Centers"
+        ]
+      }
+    },
+    "/api/v1/taxes": {
+      "get": {
+        "operationId": "TaxesController_findAll",
+        "parameters": [
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "Filter by active status",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List taxes",
+        "tags": [
+          "Taxes"
+        ]
+      },
+      "post": {
+        "operationId": "TaxesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaxDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new tax",
+        "tags": [
+          "Taxes"
+        ]
+      }
+    },
+    "/api/v1/taxes/{id}": {
+      "get": {
+        "operationId": "TaxesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get tax by ID",
+        "tags": [
+          "Taxes"
+        ]
+      },
+      "patch": {
+        "operationId": "TaxesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaxDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a tax",
+        "tags": [
+          "Taxes"
+        ]
+      },
+      "delete": {
+        "operationId": "TaxesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a tax",
+        "tags": [
+          "Taxes"
+        ]
+      }
+    },
+    "/api/v1/taxes/compute-lines": {
+      "post": {
+        "operationId": "TaxesController_computeLines",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComputeTaxLinesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compute expanded journal lines with tax auto-generation",
+        "tags": [
+          "Taxes"
+        ]
+      }
+    },
+    "/api/v1/reports/trial-balance": {
+      "get": {
+        "operationId": "ReportsController_getTrialBalance",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "description": "Year",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "description": "Month (1-12)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "Max account level (default 4)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trial balance (Balanza de comprobación)",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/balance-sheet": {
+      "get": {
+        "operationId": "ReportsController_getBalanceSheet",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "description": "Year",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "description": "Month (1-12)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Balance sheet (Balance General)",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/income-statement": {
+      "get": {
+        "operationId": "ReportsController_getIncomeStatement",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "description": "Year",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "description": "Month (1-12)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Income statement (Estado de Resultados PyG)",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/general-ledger": {
+      "get": {
+        "operationId": "ReportsController_getGeneralLedger",
+        "parameters": [
+          {
+            "name": "account_id",
+            "required": true,
+            "in": "query",
+            "description": "Account UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "General ledger (Libro Mayor)",
+        "tags": [
+          "Reports"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "ERP API — Accounting Module",
+    "description": "Modular ERP backend starting with the Core Financial (Accounting) module",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
       "CreateAccountDto": {
         "type": "object",
-        "required": ["code", "name", "level", "nature"],
         "properties": {
-          "code": { "type": "string", "description": "Account code (e.g. 1105)", "maxLength": 20 },
-          "name": { "type": "string", "description": "Account name", "maxLength": 200 },
-          "level": { "type": "integer", "description": "Hierarchy level (1-8)", "minimum": 1, "maximum": 8 },
-          "parentAccountId": { "type": "string", "format": "uuid", "description": "Parent account UUID" },
-          "nature": { "type": "string", "enum": ["debit", "credit"], "description": "Account nature" },
-          "acceptsEntry": { "type": "boolean", "default": false },
-          "active": { "type": "boolean", "default": true }
-        }
+          "code": {
+            "type": "string",
+            "description": "Account code (e.g. 1105)",
+            "maxLength": 20
+          },
+          "name": {
+            "type": "string",
+            "description": "Account name",
+            "maxLength": 200
+          },
+          "level": {
+            "type": "number",
+            "description": "Hierarchy level (1-8)",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "parentAccountId": {
+            "type": "string",
+            "description": "Parent account UUID"
+          },
+          "nature": {
+            "type": "string",
+            "enum": [
+              "debit",
+              "credit"
+            ],
+            "description": "Account nature"
+          },
+          "acceptsEntry": {
+            "type": "boolean",
+            "description": "Whether the account accepts journal entries",
+            "default": false
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether the account is active",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "level",
+          "nature"
+        ]
       },
       "UpdateAccountDto": {
         "type": "object",
         "properties": {
-          "code": { "type": "string", "maxLength": 20 },
-          "name": { "type": "string", "maxLength": 200 },
-          "level": { "type": "integer", "minimum": 1, "maximum": 8 },
-          "parentAccountId": { "type": "string", "format": "uuid" },
-          "nature": { "type": "string", "enum": ["debit", "credit"] },
-          "acceptsEntry": { "type": "boolean" },
-          "active": { "type": "boolean" }
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number"
+          },
+          "parentAccountId": {
+            "type": "string"
+          },
+          "nature": {
+            "type": "string"
+          },
+          "acceptsEntry": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          }
         }
+      },
+      "JournalEntryLineDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Account UUID"
+          },
+          "entityId": {
+            "type": "string",
+            "description": "Entity UUID (customer, supplier, etc.)"
+          },
+          "costCenterId": {
+            "type": "string",
+            "description": "Cost center UUID"
+          },
+          "debit": {
+            "type": "number",
+            "description": "Debit amount",
+            "default": 0
+          },
+          "credit": {
+            "type": "number",
+            "description": "Credit amount",
+            "default": 0
+          },
+          "description": {
+            "type": "string",
+            "description": "Line description"
+          }
+        },
+        "required": [
+          "accountId",
+          "entityId",
+          "debit",
+          "credit"
+        ]
+      },
+      "CreateJournalEntryDto": {
+        "type": "object",
+        "properties": {
+          "entryDate": {
+            "type": "string",
+            "description": "Entry date (YYYY-MM-DD)"
+          },
+          "description": {
+            "type": "string",
+            "description": "Journal entry description"
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Document type prefix",
+            "default": "JE"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Document prefix",
+            "default": ""
+          },
+          "lines": {
+            "description": "Entry lines (at least 2, sum of debits = sum of credits)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryLineDto"
+            }
+          }
+        },
+        "required": [
+          "entryDate",
+          "description",
+          "lines"
+        ]
+      },
+      "UpdateJournalEntryDto": {
+        "type": "object",
+        "properties": {
+          "entryDate": {
+            "type": "string",
+            "description": "Entry date (YYYY-MM-DD)"
+          },
+          "description": {
+            "type": "string",
+            "description": "Journal entry description"
+          },
+          "lines": {
+            "description": "Updated entry lines",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryLineDto"
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      },
+      "CreateEntityDto": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "supplier",
+              "employee",
+              "bank",
+              "other"
+            ]
+          },
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "NIT",
+              "CC",
+              "CE",
+              "PP",
+              "NIT_EXT"
+            ],
+            "default": "NIT"
+          },
+          "documentNumber": {
+            "type": "string",
+            "description": "Document number (NIT/CC/CE/PP)"
+          },
+          "businessName": {
+            "type": "string",
+            "description": "Full business name or full name"
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "contactPerson": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "taxRegime": {
+            "type": "string",
+            "description": "Tax regime (Común, Simplificado, etc.)"
+          },
+          "retentionAgent": {
+            "type": "boolean",
+            "default": false
+          },
+          "greatContributor": {
+            "type": "boolean",
+            "default": false
+          },
+          "selfRetaining": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "entityType",
+          "documentType",
+          "documentNumber",
+          "businessName"
+        ]
+      },
+      "UpdateEntityDto": {
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "NIT",
+              "CC",
+              "CE",
+              "PP",
+              "NIT_EXT"
+            ],
+            "default": "NIT"
+          },
+          "documentNumber": {
+            "type": "string",
+            "description": "Document number (NIT/CC/CE/PP)"
+          },
+          "businessName": {
+            "type": "string",
+            "description": "Full business name or full name"
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "contactPerson": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "taxRegime": {
+            "type": "string",
+            "description": "Tax regime (Común, Simplificado, etc.)"
+          },
+          "retentionAgent": {
+            "type": "boolean",
+            "default": false
+          },
+          "greatContributor": {
+            "type": "boolean",
+            "default": false
+          },
+          "selfRetaining": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "CreateCostCenterDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Cost center code",
+            "example": "CC-ADMIN"
+          },
+          "name": {
+            "type": "string",
+            "description": "Cost center name",
+            "example": "Administración"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether the cost center is active",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "UpdateCostCenterDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Cost center code",
+            "example": "CC-ADMIN"
+          },
+          "name": {
+            "type": "string",
+            "description": "Cost center name",
+            "example": "Administración"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether the cost center is active",
+            "default": true
+          }
+        }
+      },
+      "CreateTaxDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tax name",
+            "example": "IVA 19%"
+          },
+          "code": {
+            "type": "string",
+            "description": "Tax code",
+            "example": "IVA19"
+          },
+          "taxType": {
+            "type": "string",
+            "description": "Tax type",
+            "enum": [
+              "iva",
+              "retefuente",
+              "ica",
+              "reteiva",
+              "reteica"
+            ]
+          },
+          "rate": {
+            "type": "number",
+            "description": "Tax rate percentage",
+            "example": 19
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Tax account UUID (e.g., 2408 for IVA payable)"
+          },
+          "advanceAccountId": {
+            "type": "string",
+            "description": "Advance/withholding account UUID (e.g., 1355 for anticipos)"
+          },
+          "purchaseAccountId": {
+            "type": "string",
+            "description": "Purchase tax account UUID (e.g., 1355 for IVA descontable)"
+          },
+          "isWithholding": {
+            "type": "boolean",
+            "description": "Is a withholding tax",
+            "default": false
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Active",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "taxType",
+          "rate",
+          "accountId"
+        ]
+      },
+      "UpdateTaxDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tax name",
+            "example": "IVA 19%"
+          },
+          "code": {
+            "type": "string",
+            "description": "Tax code",
+            "example": "IVA19"
+          },
+          "taxType": {
+            "type": "string",
+            "description": "Tax type",
+            "enum": [
+              "iva",
+              "retefuente",
+              "ica",
+              "reteiva",
+              "reteica"
+            ]
+          },
+          "rate": {
+            "type": "number",
+            "description": "Tax rate percentage",
+            "example": 19
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Tax account UUID"
+          },
+          "advanceAccountId": {
+            "type": "string",
+            "description": "Advance/withholding account UUID"
+          },
+          "purchaseAccountId": {
+            "type": "string",
+            "description": "Purchase tax account UUID"
+          },
+          "isWithholding": {
+            "type": "boolean",
+            "description": "Is a withholding tax"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Active"
+          }
+        }
+      },
+      "ComputeTaxLinesDto": {
+        "type": "object",
+        "properties": {
+          "transactionType": {
+            "type": "string",
+            "description": "Transaction type",
+            "enum": [
+              "sale",
+              "purchase"
+            ]
+          },
+          "lines": {
+            "description": "Base entry lines",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "taxLines": {
+            "description": "Tax mappings",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "transactionType",
+          "lines",
+          "taxLines"
+        ]
       }
     }
   }

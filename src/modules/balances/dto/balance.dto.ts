@@ -25,7 +25,9 @@ export class BalanceDto {
   @ApiProperty({ description: 'Number of transactions in the period' })
   totalTransactions: number;
 
-  @ApiProperty({ description: 'Net balance (debit - credit), signed by account nature' })
+  @ApiProperty({
+    description: 'Net balance (debit - credit), signed by account nature',
+  })
   netBalance: number;
 
   @ApiProperty({ description: 'Last updated timestamp' })

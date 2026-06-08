@@ -1,5 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsNumber, IsBoolean, IsUUID, IsOptional, IsIn, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsBoolean,
+  IsUUID,
+  IsOptional,
+  IsIn,
+  Min,
+  Max,
+} from 'class-validator';
 
 export class UpdateTaxDto {
   @ApiPropertyOptional({ description: 'Tax name', example: 'IVA 19%' })
@@ -12,13 +21,16 @@ export class UpdateTaxDto {
   @IsOptional()
   code?: string;
 
-  @ApiPropertyOptional({ description: 'Tax type', enum: ['iva', 'retefuente', 'ica', 'reteiva', 'reteica'] })
+  @ApiPropertyOptional({
+    description: 'Tax type',
+    enum: ['iva', 'retefuente', 'ica', 'reteiva', 'reteica'],
+  })
   @IsString()
   @IsIn(['iva', 'retefuente', 'ica', 'reteiva', 'reteica'])
   @IsOptional()
   taxType?: string;
 
-  @ApiPropertyOptional({ description: 'Tax rate percentage', example: 19.00 })
+  @ApiPropertyOptional({ description: 'Tax rate percentage', example: 19.0 })
   @IsNumber()
   @Min(0)
   @Max(100)

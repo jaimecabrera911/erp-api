@@ -32,7 +32,12 @@ export class BusinessEntity {
   @Column({ type: 'varchar', length: 200, nullable: true })
   email: string | null;
 
-  @Column({ name: 'contact_person', type: 'varchar', length: 200, nullable: true })
+  @Column({
+    name: 'contact_person',
+    type: 'varchar',
+    length: 200,
+    nullable: true,
+  })
   contactPerson: string | null;
 
   @Column({ type: 'varchar', length: 100, nullable: true })

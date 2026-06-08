@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsWhere } from 'typeorm';
 import { BusinessEntity } from './business-entity.entity';
@@ -10,10 +15,11 @@ export class EntitiesService {
   constructor(
     @InjectRepository(BusinessEntity)
     private repo: Repository<BusinessEntity>,
+    private configService: ConfigService,
   ) {}
 
   getFirstCompanyId(): string {
-    return 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
+    return this.configService.getOrThrow<string>('DEFAULT_COMPANY_ID');
   }
 
   async findAll(
@@ -24,7 +30,8 @@ export class EntitiesService {
     const where: FindOptionsWhere<BusinessEntity> = { companyId };
     if (entityType) where.entityType = entityType as any;
 
-    const qb = this.repo.createQueryBuilder('e')
+    const qb = this.repo
+      .createQueryBuilder('e')
       .where('e.companyId = :companyId', { companyId })
       .orderBy('e.businessName', 'ASC');
 
@@ -52,12 +59,19 @@ export class EntitiesService {
     documentNumber: string,
     companyId: string,
   ): Promise<BusinessEntity> {
-    const entity = await this.repo.findOneBy({ companyId, documentType, documentNumber });
+    const entity = await this.repo.findOneBy({
+      companyId,
+      documentType,
+      documentNumber,
+    });
     if (!entity) throw new NotFoundException('Entity not found');
     return entity;
   }
 
-  async create(dto: CreateEntityDto, companyId: string): Promise<BusinessEntity> {
+  async create(
+    dto: CreateEntityDto,
+    companyId: string,
+  ): Promise<BusinessEntity> {
     const existing = await this.repo.findOneBy({
       companyId,
       documentType: dto.documentType ?? 'NIT',

@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
@@ -71,10 +72,13 @@ export interface GeneralLedgerRow {
 
 @Injectable()
 export class ReportsService {
-  constructor(private dataSource: DataSource) {}
+  constructor(
+    private dataSource: DataSource,
+    private configService: ConfigService,
+  ) {}
 
   getFirstCompanyId(): string {
-    return 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
+    return this.configService.getOrThrow<string>('DEFAULT_COMPANY_ID');
   }
 
   async getTrialBalance(
@@ -155,24 +159,32 @@ export class ReportsService {
     const isEquity = (code: string) => code.startsWith('3');
 
     const filterAccounts = (pred: (code: string) => boolean) =>
-      trialBalance
-        .filter((a) => pred(a.code))
-        .map((a) => ({ ...a }));
+      trialBalance.filter((a) => pred(a.code)).map((a) => ({ ...a }));
 
     const assets = filterAccounts(isAsset);
     const liabilities = filterAccounts(isLiability);
     const equity = filterAccounts(isEquity);
 
     const sumSection = (items: TrialBalanceRow[]) => ({
-      totalDebit: items.reduce((s, i) => s + i.previousDebit + i.periodDebit, 0),
-      totalCredit: items.reduce((s, i) => s + i.previousCredit + i.periodCredit, 0),
+      totalDebit: items.reduce(
+        (s, i) => s + i.previousDebit + i.periodDebit,
+        0,
+      ),
+      totalCredit: items.reduce(
+        (s, i) => s + i.previousCredit + i.periodCredit,
+        0,
+      ),
       totalNet: items.reduce((s, i) => s + i.netBalance, 0),
     });
 
     return {
       date: `${year}-${String(month).padStart(2, '0')}`,
       assets: { name: 'ACTIVOS', accounts: assets, ...sumSection(assets) },
-      liabilities: { name: 'PASIVOS', accounts: liabilities, ...sumSection(liabilities) },
+      liabilities: {
+        name: 'PASIVOS',
+        accounts: liabilities,
+        ...sumSection(liabilities),
+      },
       equity: { name: 'PATRIMONIO', accounts: equity, ...sumSection(equity) },
       totalAssets: sumSection(assets).totalNet,
       totalLiabilities: sumSection(liabilities).totalNet,
@@ -218,12 +230,24 @@ export class ReportsService {
     return {
       date: `${year}-${String(month).padStart(2, '0')}`,
       period: `Enero - ${new Date(year, month - 1).toLocaleString('es-CO', { month: 'long', year: 'numeric' })}`,
-      revenues: { name: 'INGRESOS', accounts: revenues, total: sumBalance(revenues) },
+      revenues: {
+        name: 'INGRESOS',
+        accounts: revenues,
+        total: sumBalance(revenues),
+      },
       costs: { name: 'COSTOS', accounts: costs, total: sumBalance(costs) },
       grossProfit,
-      operatingExpenses: { name: 'GASTOS', accounts: expenses, total: sumBalance(expenses) },
+      operatingExpenses: {
+        name: 'GASTOS',
+        accounts: expenses,
+        total: sumBalance(expenses),
+      },
       operatingIncome,
-      nonOperating: { name: 'NO OPERACIONALES', accounts: nonOp, total: sumBalance(nonOp) },
+      nonOperating: {
+        name: 'NO OPERACIONALES',
+        accounts: nonOp,
+        total: sumBalance(nonOp),
+      },
       netIncome,
     };
   }
@@ -263,7 +287,8 @@ export class ReportsService {
       const debit = Number(r.debit);
       const credit = Number(r.credit);
       const nature = r.nature ?? 'debit';
-      runningBalance = runningBalance + (nature === 'debit' ? debit - credit : credit - debit);
+      runningBalance =
+        runningBalance + (nature === 'debit' ? debit - credit : credit - debit);
       return {
         date: r.entry_date,
         entryNumber: r.number,

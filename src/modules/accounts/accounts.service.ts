@@ -4,6 +4,7 @@ import {
   BadRequestException,
   ConflictException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsWhere } from 'typeorm';
 import { Account } from './account.entity';
@@ -19,10 +20,11 @@ export class AccountsService {
   constructor(
     @InjectRepository(Account)
     private repo: Repository<Account>,
+    private configService: ConfigService,
   ) {}
 
   getFirstCompanyId(): string {
-    return 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
+    return this.configService.getOrThrow<string>('DEFAULT_COMPANY_ID');
   }
 
   async findAll(
@@ -64,7 +66,8 @@ export class AccountsService {
 
   async findByCode(code: string, companyId: string): Promise<Account> {
     const account = await this.repo.findOneBy({ code, companyId });
-    if (!account) throw new NotFoundException(`Account with code "${code}" not found`);
+    if (!account)
+      throw new NotFoundException(`Account with code "${code}" not found`);
     return account;
   }
 

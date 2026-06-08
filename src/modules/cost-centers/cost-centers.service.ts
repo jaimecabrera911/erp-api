@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsWhere } from 'typeorm';
 import { CostCenter } from './cost-center.entity';
@@ -10,13 +15,17 @@ export class CostCentersService {
   constructor(
     @InjectRepository(CostCenter)
     private repo: Repository<CostCenter>,
+    private configService: ConfigService,
   ) {}
 
   getFirstCompanyId(): string {
-    return 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
+    return this.configService.getOrThrow<string>('DEFAULT_COMPANY_ID');
   }
 
-  async findAll(companyId: string, activeOnly?: boolean): Promise<CostCenter[]> {
+  async findAll(
+    companyId: string,
+    activeOnly?: boolean,
+  ): Promise<CostCenter[]> {
     const where: FindOptionsWhere<CostCenter> = { companyId };
     if (activeOnly !== undefined) {
       where.active = activeOnly;
@@ -30,7 +39,10 @@ export class CostCentersService {
     return cc;
   }
 
-  async create(dto: CreateCostCenterDto, companyId: string): Promise<CostCenter> {
+  async create(
+    dto: CreateCostCenterDto,
+    companyId: string,
+  ): Promise<CostCenter> {
     const existing = await this.repo.findOneBy({ companyId, code: dto.code });
     if (existing) {
       throw new ConflictException('Cost center code already exists');
@@ -40,7 +52,11 @@ export class CostCentersService {
     return this.repo.save(cc);
   }
 
-  async update(id: string, dto: UpdateCostCenterDto, companyId: string): Promise<CostCenter> {
+  async update(
+    id: string,
+    dto: UpdateCostCenterDto,
+    companyId: string,
+  ): Promise<CostCenter> {
     const cc = await this.findOne(id, companyId);
 
     if (dto.code && dto.code !== cc.code) {

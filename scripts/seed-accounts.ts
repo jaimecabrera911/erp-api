@@ -139,7 +139,7 @@ async function seed() {
     const parentId = parentCode ? (codeMap.get(parentCode) ?? null) : null;
 
     const account = new Account();
-    account.companyId = '00000000-0000-0000-0000-000000000001';
+    account.companyId = 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
     account.code = def.code;
     account.name = def.name;
     account.level = def.level;

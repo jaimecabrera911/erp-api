@@ -75,6 +75,7 @@ BEGIN
   -- Level 2 under 3
   INSERT INTO accounts (id, company_id, code, name, level, parent_account_id, nature, accepts_entry, active) VALUES
     (gen_random_uuid(), c_id, '31', 'CAPITAL SOCIAL', 2, l1_3, 'credit', false, true),
+    (gen_random_uuid(), c_id, '32', 'SUPERAVIT DE CAPITAL', 2, l1_3, 'credit', false, true),
     (gen_random_uuid(), c_id, '33', 'RESERVAS', 2, l1_3, 'credit', false, true),
     (gen_random_uuid(), c_id, '34', 'REVALORIZACION DEL PATRIMONIO', 2, l1_3, 'credit', false, true),
     (gen_random_uuid(), c_id, '35', 'DIVIDENDOS O PARTICIPACIONES DECRETADOS EN ACCIONES, CUOTAS O PARTES DE INTERES SOCIAL', 2, l1_3, 'credit', false, true),

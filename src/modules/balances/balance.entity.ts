@@ -28,10 +28,22 @@ export class Balance {
   @Column({ type: 'int' })
   month: number;
 
-  @Column({ name: 'debit_balance', type: 'numeric', precision: 18, scale: 4, default: 0 })
+  @Column({
+    name: 'debit_balance',
+    type: 'numeric',
+    precision: 18,
+    scale: 4,
+    default: 0,
+  })
   debitBalance: number;
 
-  @Column({ name: 'credit_balance', type: 'numeric', precision: 18, scale: 4, default: 0 })
+  @Column({
+    name: 'credit_balance',
+    type: 'numeric',
+    precision: 18,
+    scale: 4,
+    default: 0,
+  })
   creditBalance: number;
 
   @Column({ name: 'total_transactions', type: 'int', default: 0 })

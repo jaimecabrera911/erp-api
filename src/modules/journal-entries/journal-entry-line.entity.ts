@@ -6,6 +6,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { JournalEntry } from './journal-entry.entity';
+import { Account } from '../accounts/account.entity';
 
 @Entity('journal_entry_lines')
 export class JournalEntryLine {
@@ -24,6 +25,10 @@ export class JournalEntryLine {
 
   @Column({ name: 'account_id' })
   accountId: string;
+
+  @ManyToOne(() => Account)
+  @JoinColumn({ name: 'account_id' })
+  account: Account;
 
   @Column({ name: 'entity_id', type: 'varchar', nullable: false })
   entityId: string;

@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Param, Query } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -24,10 +18,21 @@ export class BalancesController {
   constructor(private service: BalancesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List balances', description: 'Filtered by year, month, or account' })
+  @ApiOperation({
+    summary: 'List balances',
+    description: 'Filtered by year, month, or account',
+  })
   @ApiQuery({ name: 'year', required: false, description: 'Filter by year' })
-  @ApiQuery({ name: 'month', required: false, description: 'Filter by month (1-12)' })
-  @ApiQuery({ name: 'account_id', required: false, description: 'Filter by account UUID' })
+  @ApiQuery({
+    name: 'month',
+    required: false,
+    description: 'Filter by month (1-12)',
+  })
+  @ApiQuery({
+    name: 'account_id',
+    required: false,
+    description: 'Filter by account UUID',
+  })
   findAll(
     @CurrentUser() user: AuthenticatedUser | undefined,
     @Query('year') year?: string,
@@ -54,8 +59,16 @@ export class BalancesController {
 
   @Post('recalculate')
   @ApiOperation({ summary: 'Recalculate balances from posted journal entries' })
-  @ApiQuery({ name: 'year', required: false, description: 'Year (default: current)' })
-  @ApiQuery({ name: 'month', required: false, description: 'Month 1-12 (default: current)' })
+  @ApiQuery({
+    name: 'year',
+    required: false,
+    description: 'Year (default: current)',
+  })
+  @ApiQuery({
+    name: 'month',
+    required: false,
+    description: 'Month 1-12 (default: current)',
+  })
   recalculate(
     @CurrentUser() user: AuthenticatedUser | undefined,
     @Query('year') year?: string,

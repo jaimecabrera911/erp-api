@@ -1,20 +1,30 @@
-import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsWhere } from 'typeorm';
 import { Tax } from './tax.entity';
 import { CreateTaxDto } from './dto/create-tax.dto';
 import { UpdateTaxDto } from './dto/update-tax.dto';
-import { ComputeTaxLinesDto, ComputedLineDto } from './dto/compute-tax-lines.dto';
+import {
+  ComputeTaxLinesDto,
+  ComputedLineDto,
+} from './dto/compute-tax-lines.dto';
 
 @Injectable()
 export class TaxesService {
   constructor(
     @InjectRepository(Tax)
     private repo: Repository<Tax>,
+    private configService: ConfigService,
   ) {}
 
   getFirstCompanyId(): string {
-    return 'a78a4b87-dbbf-4a1a-b73a-a1bfbe08567f';
+    return this.configService.getOrThrow<string>('DEFAULT_COMPANY_ID');
   }
 
   async findAll(companyId: string, activeOnly?: boolean): Promise<Tax[]> {
@@ -60,7 +70,10 @@ export class TaxesService {
     await this.repo.remove(tax);
   }
 
-  async computeLines(dto: ComputeTaxLinesDto, companyId: string): Promise<ComputedLineDto[]> {
+  async computeLines(
+    dto: ComputeTaxLinesDto,
+    companyId: string,
+  ): Promise<ComputedLineDto[]> {
     const result: ComputedLineDto[] = dto.lines.map((l) => ({
       accountId: l.accountId,
       entityId: l.entityId,
@@ -85,13 +98,18 @@ export class TaxesService {
         tax = found;
       }
 
+      const baseLine = dto.lines[tl.lineIndex];
+      const baseEntityId = baseLine.entityId;
       const baseAmount = tl.baseAmount;
-      const taxAmount = Number((baseAmount * Number(tax.rate) / 100).toFixed(4));
+      const taxAmount = Number(
+        ((baseAmount * Number(tax.rate)) / 100).toFixed(4),
+      );
 
       if (tax.taxType === 'iva') {
         if (dto.transactionType === 'sale') {
           result.push({
             accountId: tax.accountId,
+            entityId: baseEntityId,
             debit: 0,
             credit: taxAmount,
             description: `${tax.name}`,
@@ -102,6 +120,7 @@ export class TaxesService {
           const purchaseAccountId = tax.purchaseAccountId ?? tax.accountId;
           result.push({
             accountId: purchaseAccountId,
+            entityId: baseEntityId,
             debit: taxAmount,
             credit: 0,
             description: `${tax.name}`,
@@ -115,6 +134,7 @@ export class TaxesService {
         if (dto.transactionType === 'purchase') {
           result.push({
             accountId: tax.accountId,
+            entityId: baseEntityId,
             debit: 0,
             credit: taxAmount,
             description: `${tax.name}`,
@@ -124,6 +144,7 @@ export class TaxesService {
         } else {
           result.push({
             accountId: tax.advanceAccountId,
+            entityId: baseEntityId,
             debit: taxAmount,
             credit: 0,
             description: `${tax.name}`,
@@ -139,7 +160,7 @@ export class TaxesService {
     if (Math.abs(totalDebit - totalCredit) > 0.01) {
       throw new BadRequestException(
         `Tax lines are unbalanced: debits ${totalDebit} vs credits ${totalCredit}. ` +
-        `Adjust base amounts or line values to balance.`,
+          `Adjust base amounts or line values to balance.`,
       );
     }
 

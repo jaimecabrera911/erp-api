@@ -1,5 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsBoolean, IsOptional, MinLength, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsBoolean,
+  IsOptional,
+  MinLength,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateCostCenterDto {
   @ApiProperty({ description: 'Cost center code', example: 'CC-ADMIN' })
@@ -19,7 +25,10 @@ export class CreateCostCenterDto {
   @IsOptional()
   description?: string;
 
-  @ApiPropertyOptional({ description: 'Whether the cost center is active', default: true })
+  @ApiPropertyOptional({
+    description: 'Whether the cost center is active',
+    default: true,
+  })
   @IsBoolean()
   @IsOptional()
   active?: boolean;
