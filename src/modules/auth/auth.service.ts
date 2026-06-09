@@ -11,8 +11,10 @@ export class AuthService {
   ) {}
 
   async login(dto: LoginDto) {
-    const adminEmail = this.configService.get<string>('ADMIN_EMAIL') ?? 'admin@erp.com';
-    const adminPassword = this.configService.get<string>('ADMIN_PASSWORD') ?? 'admin123';
+    const adminEmail =
+      this.configService.get<string>('ADMIN_EMAIL') ?? 'admin@erp.com';
+    const adminPassword =
+      this.configService.get<string>('ADMIN_PASSWORD') ?? 'admin123';
     const companyId = this.configService.get<string>('DEFAULT_COMPANY_ID');
 
     if (dto.email !== adminEmail || dto.password !== adminPassword) {

@@ -1,31 +1,67 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsIn, IsUUID, IsOptional, IsArray, ValidateNested, IsNumber, Min, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsIn,
+  IsUUID,
+  IsOptional,
+  IsArray,
+  ValidateNested,
+  IsNumber,
+  Min,
+  IsDateString,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateInvoiceLineDto {
-  @ApiProperty({ description: 'Account UUID (revenue account for sales)' })
+  @ApiPropertyOptional({
+    description: 'Account UUID (revenue account for sales)',
+  })
   @IsUUID()
-  accountId: string;
+  @IsOptional()
+  accountId?: string;
+
+  @ApiPropertyOptional({ description: 'Product UUID' })
+  @IsUUID()
+  @IsOptional()
+  productId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Line type',
+    enum: ['product', 'account', 'section', 'note'],
+    default: 'account',
+  })
+  @IsString()
+  @IsIn(['product', 'account', 'section', 'note'])
+  @IsOptional()
+  lineType?: 'product' | 'account' | 'section' | 'note';
+
+  @ApiPropertyOptional({ description: 'Sequence number', default: 0 })
+  @IsNumber()
+  @IsOptional()
+  sequence?: number;
 
   @ApiPropertyOptional({ description: 'Line description' })
   @IsString()
   @IsOptional()
   description?: string;
 
-  @ApiProperty({ default: 1 })
-  @IsNumber()
-  @Min(1)
-  quantity: number;
-
-  @ApiProperty()
+  @ApiPropertyOptional({ default: 1 })
   @IsNumber()
   @Min(0)
-  unitPrice: number;
+  @IsOptional()
+  quantity?: number;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   @IsNumber()
   @Min(0)
-  subtotal: number;
+  @IsOptional()
+  unitPrice?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  subtotal?: number;
 }
 
 export class CreateInvoiceTaxDto {

@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
+import { Account } from '../accounts/account.entity';
 
 @Entity('entities')
 export class BusinessEntity {
@@ -54,6 +61,20 @@ export class BusinessEntity {
 
   @Column({ name: 'self_retaining', default: false })
   selfRetaining: boolean;
+
+  @Column({ name: 'receivables_account_id', type: 'uuid', nullable: true })
+  receivablesAccountId: string | null;
+
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn({ name: 'receivables_account_id' })
+  receivablesAccount: Account | null;
+
+  @Column({ name: 'payables_account_id', type: 'uuid', nullable: true })
+  payablesAccountId: string | null;
+
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn({ name: 'payables_account_id' })
+  payablesAccount: Account | null;
 
   @Column({ default: true })
   active: boolean;

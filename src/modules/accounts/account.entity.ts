@@ -5,7 +5,11 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
+import { AccountType } from './account-type.entity';
+import { Tag } from '../tags/tag.entity';
 
 @Entity('accounts')
 export class Account {
@@ -34,11 +38,35 @@ export class Account {
   @OneToMany(() => Account, (a) => a.parent)
   children: Account[];
 
+  @ManyToMany(() => Tag)
+  @JoinTable({
+    name: 'account_tags',
+    joinColumn: { name: 'account_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'tag_id', referencedColumnName: 'id' },
+  })
+  tags: Tag[];
+
   @Column({ length: 10 })
   nature: 'debit' | 'credit';
 
   @Column({ name: 'accepts_entry', default: false })
   acceptsEntry: boolean;
+
+  @Column({ name: 'account_type_id', type: 'uuid', nullable: true })
+  accountTypeId?: string | null;
+
+  @ManyToOne(() => AccountType, { nullable: true })
+  @JoinColumn({ name: 'account_type_id' })
+  accountType?: AccountType;
+
+  @Column({ name: 'reconcile', default: false })
+  reconcile: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  description?: string | null;
+
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  currency?: string | null;
 
   @Column({ default: true })
   active: boolean;

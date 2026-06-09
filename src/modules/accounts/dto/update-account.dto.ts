@@ -23,4 +23,19 @@ export class UpdateAccountDto extends PartialType(CreateAccountDto) {
 
   @ApiPropertyOptional()
   declare active?: boolean;
+
+  @ApiPropertyOptional()
+  declare accountTypeId?: string | null;
+
+  @ApiPropertyOptional()
+  declare reconcile?: boolean;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  declare description?: string | null;
+
+  @ApiPropertyOptional()
+  declare currency?: string | null;
+
+  @ApiPropertyOptional({ type: [String] })
+  declare tagIds?: string[];
 }

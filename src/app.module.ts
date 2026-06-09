@@ -13,6 +13,10 @@ import { CostCentersModule } from './modules/cost-centers/cost-centers.module';
 import { TaxesModule } from './modules/taxes/taxes.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SalesInvoicesModule } from './modules/sales-invoices/sales-invoices.module';
+import { ProductCategoriesModule } from './modules/product-categories/product-categories.module';
+import { ProductsModule } from './modules/products/products.module';
+import { UomsModule } from './modules/uoms/uoms.module';
+import { TagsModule } from './modules/tags/tags.module';
 
 @Module({
   imports: [
@@ -27,6 +31,10 @@ import { SalesInvoicesModule } from './modules/sales-invoices/sales-invoices.mod
     TaxesModule,
     ReportsModule,
     SalesInvoicesModule,
+    ProductCategoriesModule,
+    ProductsModule,
+    UomsModule,
+    TagsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

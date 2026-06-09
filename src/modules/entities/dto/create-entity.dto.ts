@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsIn, IsBoolean, IsOptional, Length } from 'class-validator';
+import {
+  IsString,
+  IsIn,
+  IsBoolean,
+  IsOptional,
+  Length,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateEntityDto {
   @ApiProperty({ enum: ['customer', 'supplier', 'employee', 'bank', 'other'] })
@@ -74,4 +81,14 @@ export class CreateEntityDto {
   @IsBoolean()
   @IsOptional()
   selfRetaining?: boolean;
+
+  @ApiPropertyOptional({ description: 'Default accounts receivable account' })
+  @IsUUID()
+  @IsOptional()
+  receivablesAccountId?: string | null;
+
+  @ApiPropertyOptional({ description: 'Default accounts payable account' })
+  @IsUUID()
+  @IsOptional()
+  payablesAccountId?: string | null;
 }

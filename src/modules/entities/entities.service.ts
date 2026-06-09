@@ -32,6 +32,8 @@ export class EntitiesService {
 
     const qb = this.repo
       .createQueryBuilder('e')
+      .leftJoinAndSelect('e.receivablesAccount', 'receivablesAccount')
+      .leftJoinAndSelect('e.payablesAccount', 'payablesAccount')
       .where('e.companyId = :companyId', { companyId })
       .orderBy('e.businessName', 'ASC');
 
@@ -49,7 +51,13 @@ export class EntitiesService {
   }
 
   async findOne(id: string, companyId: string): Promise<BusinessEntity> {
-    const entity = await this.repo.findOneBy({ id, companyId });
+    const entity = await this.repo.findOne({
+      where: { id, companyId },
+      relations: {
+        receivablesAccount: true,
+        payablesAccount: true,
+      },
+    });
     if (!entity) throw new NotFoundException('Entity not found');
     return entity;
   }
@@ -59,10 +67,16 @@ export class EntitiesService {
     documentNumber: string,
     companyId: string,
   ): Promise<BusinessEntity> {
-    const entity = await this.repo.findOneBy({
-      companyId,
-      documentType,
-      documentNumber,
+    const entity = await this.repo.findOne({
+      where: {
+        companyId,
+        documentType,
+        documentNumber,
+      },
+      relations: {
+        receivablesAccount: true,
+        payablesAccount: true,
+      },
     });
     if (!entity) throw new NotFoundException('Entity not found');
     return entity;
@@ -86,7 +100,8 @@ export class EntitiesService {
       documentType: dto.documentType ?? 'NIT',
       companyId,
     });
-    return this.repo.save(entity);
+    const saved = await this.repo.save(entity);
+    return this.findOne(saved.id, companyId);
   }
 
   async update(
@@ -108,7 +123,8 @@ export class EntitiesService {
     }
 
     Object.assign(entity, dto);
-    return this.repo.save(entity);
+    const saved = await this.repo.save(entity);
+    return this.findOne(saved.id, companyId);
   }
 
   async remove(id: string, companyId: string): Promise<void> {

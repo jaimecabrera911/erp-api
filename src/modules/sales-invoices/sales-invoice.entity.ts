@@ -31,7 +31,13 @@ export class SalesInvoice {
   @Column({ type: 'numeric', precision: 18, scale: 4, default: 0 })
   subtotal: number;
 
-  @Column({ name: 'tax_total', type: 'numeric', precision: 18, scale: 4, default: 0 })
+  @Column({
+    name: 'tax_total',
+    type: 'numeric',
+    precision: 18,
+    scale: 4,
+    default: 0,
+  })
   taxTotal: number;
 
   @Column({ type: 'numeric', precision: 18, scale: 4, default: 0 })

@@ -50,6 +50,12 @@ export class AccountsController {
     return this.service.findTree(cid);
   }
 
+  @Get('types')
+  @ApiOperation({ summary: 'List standard account types' })
+  findAllTypes() {
+    return this.service.findAllTypes();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get account by ID' })
   @ApiParam({ name: 'id', description: 'Account UUID' })

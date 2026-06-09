@@ -117,8 +117,8 @@ export class JournalEntriesService {
     companyId: string,
   ): Promise<JournalEntry> {
     const entry = await this.findOne(id, companyId);
-    if (entry.status !== 'draft') {
-      throw new ForbiddenException('Only draft entries can be modified');
+    if (entry.status === 'voided') {
+      throw new ForbiddenException('Voided entries cannot be modified');
     }
 
     if (dto.lines) {

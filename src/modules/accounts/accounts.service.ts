@@ -6,8 +6,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, FindOptionsWhere } from 'typeorm';
+import { Repository, FindOptionsWhere, In } from 'typeorm';
 import { Account } from './account.entity';
+import { AccountType } from './account-type.entity';
+import { Tag } from '../tags/tag.entity';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
 
@@ -20,6 +22,8 @@ export class AccountsService {
   constructor(
     @InjectRepository(Account)
     private repo: Repository<Account>,
+    @InjectRepository(Tag)
+    private tagRepo: Repository<Tag>,
     private configService: ConfigService,
   ) {}
 
@@ -35,12 +39,17 @@ export class AccountsService {
     if (parentAccountId !== undefined) {
       where.parentAccountId = parentAccountId;
     }
-    return this.repo.find({ where, order: { code: 'ASC' } });
+    return this.repo.find({
+      where,
+      relations: { tags: true, accountType: true },
+      order: { code: 'ASC' },
+    });
   }
 
   async findTree(companyId: string): Promise<AccountTreeNode[]> {
     const all = await this.repo.find({
       where: { companyId },
+      relations: { tags: true, accountType: true },
       order: { code: 'ASC' },
     });
     return this.buildTree(all, null);
@@ -59,7 +68,10 @@ export class AccountsService {
   }
 
   async findOne(id: string, companyId: string): Promise<Account> {
-    const account = await this.repo.findOneBy({ id, companyId });
+    const account = await this.repo.findOne({
+      where: { id, companyId },
+      relations: { tags: true, accountType: true },
+    });
     if (!account) throw new NotFoundException('Account not found');
     return account;
   }
@@ -90,7 +102,14 @@ export class AccountsService {
       }
     }
 
-    const account = this.repo.create({ ...dto, companyId });
+    const { tagIds, ...accountData } = dto;
+    const account = this.repo.create({ ...accountData, companyId });
+
+    if (tagIds?.length) {
+      const tags = await this.tagRepo.findBy({ id: In(tagIds) });
+      account.tags = tags;
+    }
+
     return this.repo.save(account);
   }
 
@@ -115,7 +134,16 @@ export class AccountsService {
       }
     }
 
-    Object.assign(account, dto);
+    const { tagIds, ...accountData } = dto;
+    Object.assign(account, accountData);
+
+    if (tagIds !== undefined) {
+      const tags = tagIds.length
+        ? await this.tagRepo.findBy({ id: In(tagIds) })
+        : [];
+      account.tags = tags;
+    }
+
     return this.repo.save(account);
   }
 
@@ -129,5 +157,9 @@ export class AccountsService {
     );
     const balance = parseFloat(result[0]?.balance ?? '0');
     return account.nature === 'debit' ? balance : -balance;
+  }
+
+  async findAllTypes(): Promise<AccountType[]> {
+    return this.repo.manager.find(AccountType, { order: { name: 'ASC' } });
   }
 }

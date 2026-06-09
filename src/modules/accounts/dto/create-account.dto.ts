@@ -9,6 +9,8 @@ import {
   Min,
   Max,
   Length,
+  IsArray,
+  ArrayMaxSize,
 } from 'class-validator';
 
 export class CreateAccountDto {
@@ -53,4 +55,34 @@ export class CreateAccountDto {
   @IsBoolean()
   @IsOptional()
   active?: boolean;
+
+  @ApiPropertyOptional({ description: 'Account type UUID' })
+  @IsUUID()
+  @IsOptional()
+  accountTypeId?: string | null;
+
+  @ApiPropertyOptional({ description: 'Whether the account can be reconciled' })
+  @IsBoolean()
+  @IsOptional()
+  reconcile?: boolean;
+
+  @ApiPropertyOptional({ description: 'Internal notes/description' })
+  @IsString()
+  @IsOptional()
+  description?: string | null;
+
+  @ApiPropertyOptional({ description: 'Specific currency for this account' })
+  @IsString()
+  @IsOptional()
+  currency?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Tag UUIDs to associate with this account',
+    type: [String],
+  })
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @ArrayMaxSize(50)
+  @IsOptional()
+  tagIds?: string[];
 }

@@ -1,5 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { SalesInvoice } from './sales-invoice.entity';
+import { Tax } from '../taxes/tax.entity';
 
 @Entity('sales_invoice_taxes')
 export class SalesInvoiceTax {
@@ -19,10 +26,26 @@ export class SalesInvoiceTax {
   @Column({ name: 'tax_id' })
   taxId: string;
 
-  @Column({ name: 'taxable_amount', type: 'numeric', precision: 18, scale: 4, default: 0 })
+  @ManyToOne(() => Tax)
+  @JoinColumn({ name: 'tax_id' })
+  tax: Tax;
+
+  @Column({
+    name: 'taxable_amount',
+    type: 'numeric',
+    precision: 18,
+    scale: 4,
+    default: 0,
+  })
   taxableAmount: number;
 
-  @Column({ name: 'tax_amount', type: 'numeric', precision: 18, scale: 4, default: 0 })
+  @Column({
+    name: 'tax_amount',
+    type: 'numeric',
+    precision: 18,
+    scale: 4,
+    default: 0,
+  })
   taxAmount: number;
 
   @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
